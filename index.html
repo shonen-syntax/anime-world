@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANIME WORLD</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101014;color:white;font-family:Arial,sans-serif}
+header{background:#191319;padding:20px;text-align:center;border-bottom:2px solid #e52d50}
+h1{margin:0;color:#ff405f;letter-spacing:3px}
+nav{text-align:center;padding:15px}
+button{background:#d52d4b;color:white;border:0;padding:11px 16px;border-radius:8px;margin:4px;cursor:pointer}
+main{max-width:950px;margin:auto;padding:18px}
+.hero{padding:35px 20px;background:linear-gradient(130deg,#501628,#171721);border-radius:15px;margin-bottom:25px}
+input{width:100%;padding:13px;border-radius:8px;border:1px solid #555;background:#222;color:white;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px}
+.card{background:#202027;border-radius:12px;overflow:hidden;padding-bottom:12px}
+.poster{height:145px;display:grid;place-items:center;font-size:55px;background:linear-gradient(145deg,#57172d,#24243d)}
+.card h3,.card p{padding:0 12px}
+.card button{margin-left:12px}
+#details{background:#202027;padding:18px;border-radius:12px;margin-top:20px}
+.hidden{display:none}
+footer{text-align:center;padding:25px;color:#999}
+</style>
+</head>
+<body>
+<header><h1>ANIME WORLD</h1><p>Anime evrenine hoş geldin!</p></header>
+<nav>
+<button onclick="show('home')">Ana Sayfa</button>
+<button onclick="show('catalog')">Animeler</button>
+<button onclick="show('favorites')">Favoriler ♥</button>
+</nav>
+<main>
+<section id="home">
+<div class="hero">
+<h2>Anime dünyasını keşfet!</h2>
+<p>En sevdiğin animeler tek yerde.</p>
+<button onclick="show('catalog')">Animeleri keşfet</button>
+</div>
+<h2>Popüler Animeler</h2>
+<div class="grid" id="featured"></div>
+</section>
+<section id="catalog" class="hidden">
+<h2>Anime Kataloğu</h2>
+<input id="search" placeholder="Anime ara..." oninput="render()">
+<div class="grid" id="list"></div>
+</section>
+<section id="favorites" class="hidden">
+<h2>Favorilerim ♥</h2>
+<div class="grid" id="favlist"></div>
+</section>
+<section id="details" class="hidden">
+<button onclick="show('catalog')">← Geri</button>
+<h2 id="animeTitle"></h2>
+<p id="description"></p>
+<h3>Bölümler</h3>
+<div id="episodes"></div>
+<p style="color:#aaa">Bölümler, yayınlama izni olan video kaynakları eklendiğinde izlenebilir.</p>
+</section>
+</main>
+<footer>ANIME WORLD © 2026</footer>
+<script>
+const anime=[
+{name:"Solo Leveling",icon:"⚔️",genre:"Aksiyon",desc:"Avcıların ve canavar kapılarının dünyası."},
+{name:"Naruto",icon:"🍥",genre:"Dövüş",desc:"Ninja dünyasında büyük macera."},
+{name:"Demon Slayer",icon:"🌊",genre:"Aksiyon",desc:"İblislere karşı mücadele."},
+{name:"Jujutsu Kaisen",icon:"👁️",genre:"Fantastik",desc:"Lanetler ve savaşçılar."},
+{name:"One Piece",icon:"☠️",genre:"Macera",desc:"Büyük korsan macerası."},
+{name:"Wind Breaker",icon:"🥊",genre:"Dövüş",desc:"Sokak dövüşleri ve dostluk."}
+];
+let favorites=JSON.parse(localStorage.getItem("aw-fav")||"[]");
+function show(id){
+["home","catalog","favorites","details"].forEach(x=>document.getElementById(x).classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+render();
+}
+function card(a,i){
+return `<div class="card"><div class="poster">${a.icon}</div><h3>${a.name}</h3><p>${a.genre}</p><button onclick="detail(${i})">İncele</button><button onclick="fav(${i})">♡</button></div>`;
+}
+function render(){
+let q=(document.getElementById("search")?.value||"").toLowerCase();
+document.getElementById("list").innerHTML=anime.map((a,i)=>a.name.toLowerCase().includes(q)?card(a,i):"").join("");
+document.getElementById("featured").innerHTML=anime.slice(0,3).map(card).join("");
+document.getElementById("favlist").innerHTML=favorites.map(i=>card(anime[i],i)).join("")||"<p>Henüz favorin yok.</p>";
+}
+function fav(i){
+favorites=favorites.includes(i)?favorites.filter(x=>x!==i):[...favorites,i];
+localStorage.setItem("aw-fav",JSON.stringify(favorites));
+render();
+}
+function detail(i){
+let a=anime[i];
+show("details");
+document.getElementById("animeTitle").textContent=a.name;
+document.getElementById("description").textContent=a.desc;
+document.getElementById("episodes").innerHTML=Array.from({length:12},(_,n)=>`<p>${n+1}. Bölüm <span style="color:#aaa">— Video kaynağı bekleniyor</span></p>`).join("");
+}
+render();
+</script>
+</body>
+</html>
